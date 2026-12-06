@@ -1,18 +1,18 @@
-
 from utils import *
 
 revert_rows = rows[::-1]
 
 row_units = [cross(r, cols) for r in rows]
 column_units = [cross(rows, c) for c in cols]
-square_units = [cross(rs, cs) for rs in ('ABC','DEF','GHI') for cs in ('123','456','789')]
-diagonal_units = [ [a+b for a, b in zip(rows, cols)], [a+b for a, b in zip(revert_rows, cols)] ] 
+square_units = [cross(rs, cs) for rs in ("ABC", "DEF", "GHI") for cs in ("123", "456", "789")]
+diagonal_units = [[a + b for a, b in zip(rows, cols)], [a + b for a, b in zip(revert_rows, cols)]]
 
 unitlist = row_units + column_units + square_units + diagonal_units
 unitlist = unitlist
 
 units = dict((s, [u for u in unitlist if s in u]) for s in boxes)
-peers = dict((s, set(sum(units[s],[]))-set([s])) for s in boxes)
+peers = dict((s, set(sum(units[s], [])) - set([s])) for s in boxes)
+
 
 def naked_twins(values):
     """Eliminate values using the naked twins strategy.
@@ -28,7 +28,12 @@ def naked_twins(values):
         The values dictionary with the naked twins eliminated from peers
     """
     potential_twins = [box for box in values if len(values[box]) == 2]
-    twins = [(box1, box2) for box1 in potential_twins for box2 in peers[box1] if values[box1] == values[box2]]
+    twins = [
+        (box1, box2)
+        for box1 in potential_twins
+        for box2 in peers[box1]
+        if values[box1] == values[box2]
+    ]
 
     for twin in twins:
         box1, box2 = twin
@@ -41,15 +46,17 @@ def naked_twins(values):
 
     return values
 
-def remove_letters(st, letters):
-    return ''.join(c for c in st if c not in letters)
 
-    
+def remove_letters(st, letters):
+    return "".join(c for c in st if c not in letters)
+
+
 def remove_letter(str, letter):
     if letter in str:
-        return str.replace(letter,'')
+        return str.replace(letter, "")
     else:
         return str
+
 
 def eliminate(values):
     """Apply the eliminate strategy to a Sudoku puzzle
@@ -73,6 +80,7 @@ def eliminate(values):
                 values[peer] = remove_letter(values[peer], value)
     return values
 
+
 def only_choice(values):
     """Apply the only choice strategy to a Sudoku puzzle
 
@@ -94,7 +102,7 @@ def only_choice(values):
     You should be able to complete this function by copying your code from the classroom
     """
     for unit in unitlist:
-        for digit in '123456789':
+        for digit in "123456789":
             dplaces = [box for box in unit if digit in values[box]]
             if len(dplaces) == 1:
                 values[dplaces[0]] = digit
@@ -113,7 +121,7 @@ def reduce_puzzle(values):
     -------
     dict or False
         The values dictionary after continued application of the constraint strategies
-        no longer produces any changes, or False if the puzzle is unsolvable 
+        no longer produces any changes, or False if the puzzle is unsolvable
     """
     stalled = False
     while not stalled:
@@ -155,12 +163,12 @@ def search(values):
     # First, reduce the puzzle using the previous function
     values = reduce_puzzle(values)
     if values is False:
-        return False ## Failed earlier
-    if all(len(values[s]) == 1 for s in boxes): 
-        return values ## Solved!
+        return False  ## Failed earlier
+    if all(len(values[s]) == 1 for s in boxes):
+        return values  ## Solved!
     # Choose one of the unfilled squares with the fewest possibilities
-    n,s = min((len(values[s]), s) for s in boxes if len(values[s]) > 1)
-    # Now use recurrence to solve each one of the resulting sudokus, and 
+    n, s = min((len(values[s]), s) for s in boxes if len(values[s]) > 1)
+    # Now use recurrence to solve each one of the resulting sudokus, and
     for value in values[s]:
         new_sudoku = values.copy()
         new_sudoku[s] = value
@@ -176,7 +184,7 @@ def solve(grid):
     ----------
     grid(string)
         a string representing a sudoku grid.
-        
+
         Ex. '2.............62....1....7...6..8...3...9...7...6..4...4....8....52.............3'
 
     Returns
@@ -190,17 +198,22 @@ def solve(grid):
 
 
 if __name__ == "__main__":
-    #diag_sudoku_grid = '2.............62....1....7...6..8...3...9...7...6..4...4....8....52.............3'
-    diag_sudoku_grid = '9.1....8.8.5.7..4.2.4....6...7......5..............83.3..6......9................'
+    # diag_sudoku_grid = '2.............62....1....7...6..8...3...9...7...6..4...4....8....52.............3'
+    diag_sudoku_grid = (
+        "9.1....8.8.5.7..4.2.4....6...7......5..............83.3..6......9................"
+    )
     display(grid2values(diag_sudoku_grid))
     result = solve(diag_sudoku_grid)
     display(result)
 
     try:
         import PySudoku
+
         PySudoku.play(grid2values(diag_sudoku_grid), result, history)
 
     except SystemExit:
         pass
     except:
-        print('We could not visualize your board due to a pygame issue. Not a problem! It is not a requirement.')
+        print(
+            "We could not visualize your board due to a pygame issue. Not a problem! It is not a requirement."
+        )
