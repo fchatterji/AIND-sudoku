@@ -22,6 +22,7 @@ uv run python solution.py
   ```python
   from solution import solve
   from utils import display
+
   display(solve("2.............62....1....7...6..8...3...9...7...6..4...4....8....52.............3"))
   ```
   A grid is 81 characters read row by row, `.` for empty boxes. `solve()` returns a `{'A1': '2', ...}` dict, or `False` if the puzzle has no solution; malformed grids raise `ValueError`.
