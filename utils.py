@@ -1,5 +1,3 @@
-import re
-
 rows = "ABCDEFGHI"
 cols = "123456789"
 boxes = [r + c for r in rows for c in cols]
@@ -15,11 +13,15 @@ def assign_value(values, box, value):
     ----------
     values(dict)
         a dictionary of the form {'box_name': '123456789', ...}
+    box(str)
+        the box to update, e.g. 'A1'
+    value(str)
+        the new candidate digits for that box
 
     Returns
     -------
     dict
-        The values dictionary with the naked twins eliminated from peers
+        The values dictionary with the box updated
     """
     # Don't waste memory appending actions that don't actually change any values
     if values[box] == value:
@@ -75,9 +77,16 @@ def grid2values(grid):
             Keys: The boxes, e.g., 'A1'
             Values: The value in each box, e.g., '8'. If the box has no value,
             then the value will be '123456789'.
+
+    Raises
+    ------
+    ValueError
+        If the grid is not 81 characters of digits 1-9 or '.'.
     """
+    if len(grid) != len(boxes) or any(c not in "123456789." for c in grid):
+        raise ValueError("A sudoku grid must be 81 characters of digits 1-9 or '.'")
     sudoku_grid = {}
-    for val, key in zip(grid, boxes):
+    for val, key in zip(grid, boxes, strict=True):
         if val == ".":
             sudoku_grid[key] = "123456789"
         else:

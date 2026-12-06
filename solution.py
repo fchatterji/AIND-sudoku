@@ -1,17 +1,19 @@
-from utils import *
+from utils import assign_value, boxes, cols, cross, display, grid2values, history, rows
 
 revert_rows = rows[::-1]
 
 row_units = [cross(r, cols) for r in rows]
 column_units = [cross(rows, c) for c in cols]
 square_units = [cross(rs, cs) for rs in ("ABC", "DEF", "GHI") for cs in ("123", "456", "789")]
-diagonal_units = [[a + b for a, b in zip(rows, cols)], [a + b for a, b in zip(revert_rows, cols)]]
+diagonal_units = [
+    [a + b for a, b in zip(rows, cols, strict=True)],
+    [a + b for a, b in zip(revert_rows, cols, strict=True)],
+]
 
 unitlist = row_units + column_units + square_units + diagonal_units
-unitlist = unitlist
 
-units = dict((s, [u for u in unitlist if s in u]) for s in boxes)
-peers = dict((s, set(sum(units[s], [])) - set([s])) for s in boxes)
+units = {s: [u for u in unitlist if s in u] for s in boxes}
+peers = {s: set(sum(units[s], [])) - {s} for s in boxes}
 
 
 def naked_twins(values):
@@ -42,20 +44,19 @@ def naked_twins(values):
 
         for peer in shared_peers:
             if len(values[peer]) > 1:
-                values[peer] = remove_letters(values[peer], values[box1])
+                assign_value(values, peer, remove_letters(values[peer], values[box1]))
 
     return values
 
 
-def remove_letters(st, letters):
-    return "".join(c for c in st if c not in letters)
+def remove_letters(candidates, letters):
+    """Return ``candidates`` without any of the digits in ``letters``."""
+    return "".join(c for c in candidates if c not in letters)
 
 
-def remove_letter(str, letter):
-    if letter in str:
-        return str.replace(letter, "")
-    else:
-        return str
+def remove_letter(candidates, letter):
+    """Return ``candidates`` without the digit ``letter``."""
+    return candidates.replace(letter, "")
 
 
 def eliminate(values):
@@ -77,7 +78,7 @@ def eliminate(values):
     for box, value in values.items():
         if len(value) == 1:
             for peer in peers[box]:
-                values[peer] = remove_letter(values[peer], value)
+                assign_value(values, peer, remove_letter(values[peer], value))
     return values
 
 
@@ -105,7 +106,7 @@ def only_choice(values):
         for digit in "123456789":
             dplaces = [box for box in unit if digit in values[box]]
             if len(dplaces) == 1:
-                values[dplaces[0]] = digit
+                assign_value(values, dplaces[0], digit)
     return values
 
 
@@ -167,14 +168,15 @@ def search(values):
     if all(len(values[s]) == 1 for s in boxes):
         return values  ## Solved!
     # Choose one of the unfilled squares with the fewest possibilities
-    n, s = min((len(values[s]), s) for s in boxes if len(values[s]) > 1)
+    _, s = min((len(values[s]), s) for s in boxes if len(values[s]) > 1)
     # Now use recurrence to solve each one of the resulting sudokus, and
     for value in values[s]:
         new_sudoku = values.copy()
-        new_sudoku[s] = value
+        assign_value(new_sudoku, s, value)
         attempt = search(new_sudoku)
         if attempt:
             return attempt
+    return False
 
 
 def solve(grid):
@@ -198,7 +200,6 @@ def solve(grid):
 
 
 if __name__ == "__main__":
-    # diag_sudoku_grid = '2.............62....1....7...6..8...3...9...7...6..4...4....8....52.............3'
     diag_sudoku_grid = (
         "9.1....8.8.5.7..4.2.4....6...7......5..............83.3..6......9................"
     )
@@ -210,10 +211,9 @@ if __name__ == "__main__":
         import PySudoku
 
         PySudoku.play(grid2values(diag_sudoku_grid), result, history)
-
     except SystemExit:
         pass
-    except:
-        print(
-            "We could not visualize your board due to a pygame issue. Not a problem! It is not a requirement."
-        )
+    except ImportError:
+        print("pygame is not installed; skipping the visualisation (uv sync --extra viz).")
+    except Exception as exc:
+        print(f"Could not visualise the board due to a pygame issue ({exc}). It is optional.")
