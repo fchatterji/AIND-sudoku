@@ -23,4 +23,4 @@ Diagonal sudoku solver (constraint propagation + depth-first search) from the Ud
 - Tests must stay headless: use `SDL_VIDEODRIVER=dummy` and never open a pygame window.
 - Keep Udacity's copyright line in LICENSE and the original cases in `tests/test_solution.py`.
 - Public repo: no secrets or personal data.
-- Default branch is `master`: commit on it and push.
+- Default branch is `main`: commit on it and push.
